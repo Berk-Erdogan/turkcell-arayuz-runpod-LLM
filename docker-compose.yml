@@ -1,0 +1,106 @@
+services:
+  # ============================================
+  # Altyapı Servisleri
+  # ============================================
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: telekom-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  postgres:
+    image: postgres:16
+    container_name: telekom-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: telekom
+      POSTGRES_USER: telekom
+      POSTGRES_PASSWORD: telekom
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U telekom -d telekom"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  # ============================================
+  # Uygulama Servisleri
+  # ============================================
+  ingestion-service:
+    build:
+      context: ./ingestion-service
+      dockerfile: Dockerfile
+    container_name: telekom-ingestion
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  analiz-worker-service:
+    build:
+      context: ./analiz-worker-service
+      dockerfile: Dockerfile
+    container_name: telekom-worker
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_HOST: postgres
+      SPRING_DATASOURCE_PORT: 5432
+      SPRING_DATASOURCE_DB: telekom
+      SPRING_DATASOURCE_USERNAME: telekom
+      SPRING_DATASOURCE_PASSWORD: telekom
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:8000}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MOCK: ${LLM_MOCK:-mock}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: on-failure
+
+  # ============================================
+  # Web Arayüzü
+  # ============================================
+  raporlama-arayuz:
+    build:
+      context: ./raporlama-arayuz
+      dockerfile: Dockerfile
+      args:
+        VITE_INGESTION_URL: ${VITE_INGESTION_URL:-http://localhost:8080}
+        VITE_WORKER_URL: ${VITE_WORKER_URL:-http://localhost:8081}
+    container_name: telekom-arayuz
+    ports:
+      - "8082:80"
+    depends_on:
+      - ingestion-service
+      - analiz-worker-service
+    restart: on-failure
+
+volumes:
+  rabbitmq-data:
+  postgres-data:
