@@ -1,17 +1,17 @@
 import { useState } from 'react';
 
 const DUYGU_RENK = {
-  'Guclu_Negatif': 'badge-guclu-negatif',
+  'Guclu_Negatif': 'badge-negatif',
   'Negatif': 'badge-negatif',
   'Notr': 'badge-notr',
   'Pozitif': 'badge-pozitif',
 };
 
 const DUYGU_LABEL = {
-  'Guclu_Negatif': 'Güçlü Negatif',
-  'Negatif': 'Negatif',
-  'Notr': 'Nötr',
-  'Pozitif': 'Pozitif',
+  'Guclu_Negatif': 'Strong Negative',
+  'Negatif': 'Negative',
+  'Notr': 'Neutral',
+  'Pozitif': 'Positive',
 };
 
 function kisalt(metin, max = 80) {
@@ -35,6 +35,32 @@ function formatJson(str) {
   } catch (e) {
     return str;
   }
+}
+
+function ExpandableText({ text, max = 100 }) {
+  const [expanded, setExpanded] = useState(false);
+
+  if (!text) return <span></span>;
+
+  if (text.length <= max) {
+    return <span>{text}</span>;
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+      <span>{expanded ? text : kisalt(text, max)}</span>
+      <button 
+        onClick={() => setExpanded(!expanded)} 
+        style={{
+          background: 'none', border: 'none', color: 'var(--accent)',
+          fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer',
+          marginTop: '0.4rem', padding: 0,
+        }}
+      >
+        {expanded ? 'Show Less ▲' : 'Read More ▼'}
+      </button>
+    </div>
+  );
 }
 
 function AccordionPanel({ niyetAdi, sonuclar }) {
@@ -70,10 +96,10 @@ function AccordionPanel({ niyetAdi, sonuclar }) {
         <div>
           <h2>{niyetAdi}</h2>
           <p className="card-subtitle">
-            <span className="pulse-dot"></span> {isExpanded ? 'Aramak veya filtrelemek için kullanın' : 'Detayları görmek için tıklayın'}
+            <span className="pulse-dot"></span> {isExpanded ? 'Use to search or filter' : 'Click to view details'}
           </p>
         </div>
-        <div className="header-badge">{sonuclar.length} kayıt</div>
+        <div className="header-badge">{sonuclar.length} records</div>
       </div>
 
       {isExpanded && (
@@ -81,7 +107,7 @@ function AccordionPanel({ niyetAdi, sonuclar }) {
           <div className="accordion-toolbar" style={{ display: 'flex', gap: '0.75rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
             <input 
               type="text" 
-              placeholder="Metin içinde ara..." 
+              placeholder="Search in text..." 
               value={searchQuery} 
               onChange={e => setSearchQuery(e.target.value)}
               style={{ flex: 1, minWidth: '200px', padding: '0.65rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-medium)', outline: 'none' }}
@@ -91,14 +117,14 @@ function AccordionPanel({ niyetAdi, sonuclar }) {
               onChange={e => setSortKey(e.target.value)}
               style={{ padding: '0.65rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-medium)', background: 'white', cursor: 'pointer', outline: 'none' }}
             >
-              <option value="zaman">Zamana Göre Sırala</option>
-              <option value="metin">Metne Göre Sırala</option>
+              <option value="zaman">Sort by Time</option>
+              <option value="metin">Sort by Text</option>
             </select>
             <button 
               onClick={() => setSortOrder(o => o === 'asc' ? 'desc' : 'asc')}
               style={{ padding: '0.65rem 1rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-medium)', background: 'var(--bg-hover)', cursor: 'pointer', fontWeight: '500' }}
             >
-              {sortOrder === 'desc' ? 'Azalan ⬇' : 'Artan ⬆'}
+              {sortOrder === 'desc' ? 'Descending ⬇' : 'Ascending ⬆'}
             </button>
           </div>
 
@@ -106,32 +132,46 @@ function AccordionPanel({ niyetAdi, sonuclar }) {
             <table>
               <thead>
                 <tr>
-                  <th>Metin</th>
-                  <th>Bileşenler</th>
-                  <th>Ham Çıktı (JSON)</th>
-                  <th>Zaman</th>
+                  <th>Text</th>
+                  <th>Components</th>
+                  <th>Raw Output (JSON)</th>
+                  <th>Time</th>
                 </tr>
               </thead>
               <tbody>
                 {sorted.length === 0 ? (
                   <tr>
                     <td colSpan="4" style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
-                      Aradığınız kritere uygun sonuç bulunamadı.
+                      No results found matching your criteria.
                     </td>
                   </tr>
                 ) : (
                   sorted.map((s) => (
                     <tr key={s.id}>
-                      <td className="metin-col" title={s.metin}>{kisalt(s.metin)}</td>
+                      <td className="metin-col">
+                        <ExpandableText text={s.metin} max={120} />
+                      </td>
                       <td>
                         <div className="bilesen-list">
                           {(s.bilesenler || []).map((b, i) => (
-                            <div key={i} className="bilesen-item">
-                              <span className="bilesen-hedef">{b.hedef.replace(/_/g, ' ')}</span>
-                              <span className={`badge ${DUYGU_RENK[b.duygu] || 'badge-notr'}`}>
-                                {DUYGU_LABEL[b.duygu] || b.duygu}
-                              </span>
-                              {b.neden && <span className="bilesen-neden" title={b.neden}>{kisalt(b.neden, 50)}</span>}
+                            <div key={i} className="bilesen-item" style={{ 
+                              display: 'flex', flexDirection: 'column', gap: '0.4rem', 
+                              paddingBottom: i < s.bilesenler.length - 1 ? '0.75rem' : '0', 
+                              borderBottom: i < s.bilesenler.length - 1 ? '1px dashed var(--border-light)' : 'none', 
+                              marginBottom: i < s.bilesenler.length - 1 ? '0.75rem' : '0' 
+                            }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-primary)' }}>{b.hedef.replace(/_/g, ' ')}</span>
+                                <span className={`badge ${DUYGU_RENK[b.duygu] || 'badge-notr'}`}>
+                                  {DUYGU_LABEL[b.duygu] || b.duygu}
+                                </span>
+                              </div>
+                              {b.neden && (
+                                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                                  <span style={{ opacity: 0.5, marginRight: '0.3rem' }}>↳</span> 
+                                  <span title={b.neden}>{kisalt(b.neden, 90)}</span>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -139,14 +179,21 @@ function AccordionPanel({ niyetAdi, sonuclar }) {
                       <td>
                         {s.llmCikti ? (
                           <details className="raw-json-details">
-                            <summary>JSON Göster</summary>
+                            <summary>Show JSON</summary>
                             <pre className="raw-json-pre">{formatJson(s.llmCikti)}</pre>
                           </details>
                         ) : (
                           <span className="text-muted">—</span>
                         )}
                       </td>
-                      <td className="zaman-col">{zamanFormat(s.olusturmaZamani)}</td>
+                      <td className="zaman-col">
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-end' }}>
+                          <span>{zamanFormat(s.olusturmaZamani)}</span>
+                          <span className="badge" style={{ fontSize: '0.7rem', padding: '0.1rem 0.4rem', background: 'var(--bg-hover)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}>
+                            {s.kaynak || 'Web Form'}
+                          </span>
+                        </div>
+                      </td>
                     </tr>
                   ))
                 )}
@@ -166,15 +213,15 @@ export default function SonucTablosu({ sonuclar = [] }) {
         <div className="card-header">
           <div className="card-icon">📋</div>
           <div>
-            <h2>Canlı Sonuçlar</h2>
-            <p className="card-subtitle"><span className="pulse-dot"></span> 3 sn'de bir güncellenir</p>
+            <h2>Live Results</h2>
+            <p className="card-subtitle"><span className="pulse-dot"></span> Updates every 3 sec</p>
           </div>
-          <div className="header-badge">0 kayıt</div>
+          <div className="header-badge">0 records</div>
         </div>
         <div className="empty-state">
           <div className="empty-icon">📭</div>
-          <p>Henüz analiz sonucu yok.</p>
-          <p className="text-muted">Formdan geri bildirim gönderin.</p>
+          <p>No analysis results yet.</p>
+          <p className="text-muted">Submit feedback from the form.</p>
         </div>
       </section>
     );
@@ -182,7 +229,7 @@ export default function SonucTablosu({ sonuclar = [] }) {
 
   const groupedByNiyet = {};
   sonuclar.forEach((s) => {
-    const niyetlerList = s.niyetler && s.niyetler.length > 0 ? s.niyetler : ['Belirtilmemiş'];
+    const niyetlerList = s.niyetler && s.niyetler.length > 0 ? s.niyetler : ['Unspecified'];
     niyetlerList.forEach((n) => {
       const cleanName = n.replace(/_/g, ' ');
       if (!groupedByNiyet[cleanName]) {

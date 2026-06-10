@@ -1,0 +1,197 @@
+[
+  {
+    "type": "tweet",
+    "id": "2064725388111020222",
+    "url": "https://x.com/callmefirfirs/status/2064725388111020222",
+    "twitterUrl": "https://twitter.com/callmefirfirs/status/2064725388111020222",
+    "text": "@yazarmuratakan @Turkcell Diğer operatörlere hattını taşı 800den devam et 👍🏼 enflasyon %30-35 zam %60 bu nasıl kurgu?",
+    "source": "",
+    "retweetCount": 0,
+    "replyCount": 0,
+    "likeCount": 0,
+    "quoteCount": 0,
+    "viewCount": 1,
+    "createdAt": "Wed Jun 10 15:04:27 +0000 2026",
+    "lang": "tr",
+    "bookmarkCount": 0,
+    "isReply": true,
+    "inReplyToId": "2064661426677956776",
+    "conversationId": "2064661426677956776",
+    "inReplyToUserId": null,
+    "inReplyToUsername": null,
+    "isPinned": false,
+    "author": {
+      "type": "user",
+      "userName": "callmefirfirs",
+      "url": "https://x.com/callmefirfirs",
+      "twitterUrl": "https://twitter.com/callmefirfirs",
+      "id": "187391822",
+      "name": "Fırfırs",
+      "isVerified": false,
+      "isBlueVerified": false,
+      "profilePicture": "https://pbs.twimg.com/profile_images/1707814072748482560/raYBnCYF_normal.jpg",
+      "coverPicture": "https://pbs.twimg.com/profile_banners/187391822/1601215684",
+      "description": "",
+      "location": "",
+      "followers": 346,
+      "following": 418,
+      "status": "",
+      "canDm": true,
+      "canMediaTag": false,
+      "createdAt": "Mon Sep 06 02:51:23 +0000 2010",
+      "entities": {
+        "description": {
+          "urls": []
+        },
+        "url": {}
+      },
+      "fastFollowersCount": 0,
+      "favouritesCount": 26906,
+      "hasCustomTimelines": true,
+      "isTranslator": false,
+      "mediaCount": 367,
+      "statusesCount": 10756,
+      "withheldInCountries": [],
+      "affiliatesHighlightedLabel": {},
+      "possiblySensitive": false,
+      "pinnedTweetIds": [],
+      "profile_bio": {},
+      "isAutomated": false,
+      "automatedBy": null
+    },
+    "extendedEntities": {},
+    "card": null,
+    "place": {},
+    "entities": {
+      "user_mentions": [
+        {
+          "id_str": "707554993721774085",
+          "indices": [
+            0,
+            15
+          ],
+          "name": "Murat AKAN 🇹🇷",
+          "screen_name": "yazarmuratakan"
+        },
+        {
+          "id_str": "8382282",
+          "indices": [
+            16,
+            25
+          ],
+          "name": "TURKCELL",
+          "screen_name": "Turkcell"
+        }
+      ]
+    },
+    "reply_to_user_results": null,
+    "quoted_tweet_results": null,
+    "quoted_tweet": null,
+    "retweeted_tweet": null,
+    "isConversationControlled": false,
+    "searchTermIndex": 0
+  },
+  {
+    "type": "tweet",
+    "id": "2064724936699113884",
+    "url": "https://x.com/milkybrown1907/status/2064724936699113884",
+    "twitterUrl": "https://twitter.com/milkybrown1907/status/2064724936699113884",
+    "text": "@yazarmuratakan @Turkcell @bekir_kaplan abi ticaret dedi önlem gelir mi ?",
+    "source": "",
+    "retweetCount": 0,
+    "replyCount": 0,
+    "likeCount": 0,
+    "quoteCount": 0,
+    "viewCount": 4,
+    "createdAt": "Wed Jun 10 15:02:40 +0000 2026",
+    "lang": "tr",
+    "bookmarkCount": 0,
+    "isReply": true,
+    "inReplyToId": "2064661426677956776",
+    "conversationId": "2064661426677956776",
+    "inReplyToUserId": null,
+    "inReplyToUsername": null,
+    "isPinned": false,
+    "author": {
+      "type": "user",
+      "userName": "milkybrown1907",
+      "url": "https://x.com/milkybrown1907",
+      "twitterUrl": "https://twitter.com/milkybrown1907",
+      "id": "715660053618016257",
+      "name": "Tolerans Dışı ¹ ⁹ ⁰ ⁷",
+      "isVerified": false,
+      "isBlueVerified": true,
+      "profilePicture": "https://pbs.twimg.com/profile_images/2055988615902019584/Rj46phfY_normal.jpg",
+      "coverPicture": "",
+      "description": "Dar ağacında olsak bile son sözümüz FENERBAHÇE 💛💙\n yorum/tartışma \nkötü söz kabul edilemez \nİsmail Kartal \n2012\n#MattiaAhmetMinguzziİçinAdalet",
+      "location": "Katy, TX",
+      "followers": 1234,
+      "following": 1334,
+      "status": "",
+      "canDm": false,
+      "canMediaTag": false,
+      "createdAt": "Thu Mar 31 22:00:27 +0000 2016",
+      "entities": {
+        "description": {
+          "urls": []
+        },
+        "url": {}
+      },
+      "fastFollowersCount": 0,
+      "favouritesCount": 24608,
+      "hasCustomTimelines": true,
+      "isTranslator": false,
+      "mediaCount": 2250,
+      "statusesCount": 26863,
+      "withheldInCountries": [],
+      "affiliatesHighlightedLabel": {},
+      "possiblySensitive": false,
+      "pinnedTweetIds": [
+        "2053820517849653629"
+      ],
+      "profile_bio": {},
+      "isAutomated": false,
+      "automatedBy": null
+    },
+    "extendedEntities": {},
+    "card": null,
+    "place": {},
+    "entities": {
+      "user_mentions": [
+        {
+          "id_str": "707554993721774085",
+          "indices": [
+            0,
+            15
+          ],
+          "name": "Murat AKAN 🇹🇷",
+          "screen_name": "yazarmuratakan"
+        },
+        {
+          "id_str": "8382282",
+          "indices": [
+            16,
+            25
+          ],
+          "name": "TURKCELL",
+          "screen_name": "Turkcell"
+        },
+        {
+          "id_str": "142411725",
+          "indices": [
+            26,
+            39
+          ],
+          "name": "Bekir Kaplan 🇹🇷",
+          "screen_name": "bekir_kaplan"
+        }
+      ]
+    },
+    "reply_to_user_results": null,
+    "quoted_tweet_results": null,
+    "quoted_tweet": null,
+    "retweeted_tweet": null,
+    "isConversationControlled": false,
+    "searchTermIndex": 0
+  }
+]

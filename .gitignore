@@ -1,0 +1,4 @@
+.env
+apify_result.json
+scratch/
+__pycache__/

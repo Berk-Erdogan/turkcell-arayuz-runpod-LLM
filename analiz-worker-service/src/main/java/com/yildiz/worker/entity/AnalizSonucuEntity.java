@@ -34,6 +34,9 @@ public class AnalizSonucuEntity {
     @OneToMany(mappedBy = "analizSonucu", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<BilesenEntity> bilesenler = new ArrayList<>();
 
+    @Column(name = "kaynak", length = 100)
+    private String kaynak;
+
     @Column(name = "llm_cikti", columnDefinition = "TEXT")
     private String llmCikti;
 
@@ -43,12 +46,13 @@ public class AnalizSonucuEntity {
     public AnalizSonucuEntity() {
     }
 
-    public AnalizSonucuEntity(String id, String metin, List<String> niyetler, String llmCikti, LocalDateTime olusturmaZamani) {
+    public AnalizSonucuEntity(String id, String metin, String kaynak, String llmCikti, LocalDateTime olusturmaZamani, List<String> niyetler) {
         this.id = id;
         this.metin = metin;
-        this.niyetler = niyetler;
+        this.kaynak = kaynak;
         this.llmCikti = llmCikti;
         this.olusturmaZamani = olusturmaZamani;
+        this.niyetler = niyetler;
     }
 
     public String getId() {
@@ -65,6 +69,14 @@ public class AnalizSonucuEntity {
 
     public void setMetin(String metin) {
         this.metin = metin;
+    }
+
+    public String getKaynak() {
+        return kaynak;
+    }
+
+    public void setKaynak(String kaynak) {
+        this.kaynak = kaynak;
     }
 
     public List<String> getNiyetler() {

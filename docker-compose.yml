@@ -51,6 +51,9 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      APIFY_TOKEN: ${APIFY_TOKEN:-}
+    volumes:
+      - ./sikayetvar:/app/sikayetvar
     depends_on:
       rabbitmq:
         condition: service_healthy

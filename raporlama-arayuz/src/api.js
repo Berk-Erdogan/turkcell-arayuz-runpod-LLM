@@ -31,3 +31,17 @@ export async function istatistikGetir() {
   }
   return response.json();
 }
+
+export async function hariciVeriCek(kaynakTipi, adet) {
+  // kaynakTipi: 'csv', 'script' veya 'x'
+  const response = await fetch(`${INGESTION_URL}/api/harici/${kaynakTipi}?adet=${adet}`, {
+    method: 'POST'
+  });
+  
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`Hata (${response.status}): ${errorBody}`);
+  }
+
+  return response.json();
+}

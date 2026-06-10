@@ -8,13 +8,12 @@ import {
 const NIYET_RENKLERI = ['#6366f1', '#f43f5e', '#f59e0b', '#10b981'];
 
 const DUYGU_RENKLERI = {
-  'Guclu Negatif': '#991b1b',
   'Negatif': '#ef4444',
   'Notr': '#9ca3af',
   'Pozitif': '#10b981',
 };
 
-const DUYGU_SIRA = ['Guclu Negatif', 'Negatif', 'Notr', 'Pozitif'];
+const DUYGU_SIRA = ['Negatif', 'Notr', 'Pozitif'];
 
 const HEDEF_RENKLERI = ['#8b5cf6', '#06b6d4', '#f97316', '#ec4899', '#14b8a6', '#eab308', '#6366f1', '#64748b'];
 
@@ -48,7 +47,7 @@ function ChartBox({ title, isWide, children }) {
           style={{ background: 'var(--bg-hover)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', padding: '0.2rem 0.5rem', color: 'var(--text-secondary)' }}
           onClick={(e) => { e.stopPropagation(); setIsOpen(!isOpen); }}
         >
-          {isOpen ? 'Gizle ▲' : 'Göster ▼'}
+          {isOpen ? 'Hide ▲' : 'Show ▼'}
         </button>
       </div>
       {isOpen && <div style={{ marginTop: '1rem', width: '100%', animation: 'fadeIn 0.3s ease-out' }}>{children}</div>}
@@ -56,7 +55,7 @@ function ChartBox({ title, isWide, children }) {
   );
 }
 
-export default function Raporlama({ istatistik }) {
+export default function Raporlama({ istatistik, grafikGoster, setGrafikGoster }) {
   if (!istatistik) {
     return (
       <section className="card" id="raporlama">
@@ -66,7 +65,7 @@ export default function Raporlama({ istatistik }) {
         </div>
         <div className="loading-state">
           <div className="spinner large"></div>
-          <p>Yükleniyor...</p>
+          <p>Loading...</p>
         </div>
       </section>
     );
@@ -74,8 +73,18 @@ export default function Raporlama({ istatistik }) {
 
   const niyetData = mapToArray(istatistik.niyetDagilimi);
 
-  // Duygu verisi — sıralı ve renkli
-  const duyguRaw = mapToArray(istatistik.duyguDagilimi);
+  // Merge Guclu_Negatif into Negatif
+  let rawDuygu = { ...(istatistik.duyguDagilimi || {}) };
+  if (rawDuygu['Guclu_Negatif']) {
+    rawDuygu['Negatif'] = (rawDuygu['Negatif'] || 0) + rawDuygu['Guclu_Negatif'];
+    delete rawDuygu['Guclu_Negatif'];
+  }
+  if (rawDuygu['Guclu Negatif']) {
+    rawDuygu['Negatif'] = (rawDuygu['Negatif'] || 0) + rawDuygu['Guclu Negatif'];
+    delete rawDuygu['Guclu Negatif'];
+  }
+
+  const duyguRaw = mapToArray(rawDuygu);
   const duyguData = DUYGU_SIRA
     .map(name => duyguRaw.find(d => d.name === name))
     .filter(Boolean)
@@ -100,7 +109,7 @@ export default function Raporlama({ istatistik }) {
         </div>
         <div className="empty-state">
           <div className="empty-icon">📊</div>
-          <p>Henüz veri yok.</p>
+          <p>No data yet.</p>
         </div>
       </section>
     );
@@ -108,16 +117,26 @@ export default function Raporlama({ istatistik }) {
 
   return (
     <section className="card" id="raporlama">
-      <div className="card-header">
-        <div className="card-icon">📈</div>
-        <div>
-          <h2>Grafiksel Raporlama</h2>
-          <p className="card-subtitle"><span className="pulse-dot"></span> Otomatik güncellenir</p>
+      <div className="card-header" style={{ marginBottom: grafikGoster ? '1.5rem' : '0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div className="card-icon">📈</div>
+          <div>
+            <h2>Graphical Reporting</h2>
+            <p className="card-subtitle"><span className="pulse-dot"></span> Updates automatically</p>
+          </div>
         </div>
+        <button 
+          className="header-btn"
+          style={{ marginLeft: 'auto' }}
+          onClick={() => setGrafikGoster(!grafikGoster)} 
+        >
+          {grafikGoster ? '📊 Hide Charts' : '📊 Show Charts'}
+        </button>
       </div>
-      <div className="charts-grid">
+      {grafikGoster && (
+        <div className="charts-grid" style={{ animation: 'fadeIn 0.3s ease-out' }}>
         {/* Niyet - Pie */}
-        <ChartBox title="Niyet Dağılımı">
+        <ChartBox title="Intent Distribution">
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
               <Pie data={niyetData} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="value"
@@ -130,14 +149,14 @@ export default function Raporlama({ istatistik }) {
         </ChartBox>
 
         {/* Duygu - Bar */}
-        <ChartBox title="Duygu Dağılımı">
+        <ChartBox title="Sentiment Distribution">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={duyguData} barSize={44}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
               <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 11 }} />
               <YAxis tick={{ fill: '#6b7280' }} allowDecimals={false} />
               <Tooltip contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="value" name="Adet" radius={[6, 6, 0, 0]}>
+              <Bar dataKey="value" name="Count" radius={[6, 6, 0, 0]}>
                 {duyguData.map((e, i) => <Cell key={i} fill={e.fill} />)}
               </Bar>
             </BarChart>
@@ -145,14 +164,14 @@ export default function Raporlama({ istatistik }) {
         </ChartBox>
 
         {/* Hedef - Yatay Bar */}
-        <ChartBox title="Hedef / Servis Bileşeni Dağılımı" isWide={true}>
+        <ChartBox title="Target / Service Component Distribution" isWide={true}>
           <ResponsiveContainer width="100%" height={Math.max(250, hedefData.length * 42)}>
             <BarChart data={hedefData} layout="vertical" barSize={22}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
               <XAxis type="number" tick={{ fill: '#6b7280' }} allowDecimals={false} />
               <YAxis type="category" dataKey="name" tick={{ fill: '#6b7280', fontSize: 12 }} width={150} />
               <Tooltip contentStyle={TOOLTIP_STYLE} />
-              <Bar dataKey="value" name="Adet" radius={[0, 6, 6, 0]}>
+              <Bar dataKey="value" name="Count" radius={[0, 6, 6, 0]}>
                 {hedefData.map((_, i) => <Cell key={i} fill={HEDEF_RENKLERI[i % HEDEF_RENKLERI.length]} />)}
               </Bar>
             </BarChart>
@@ -161,20 +180,21 @@ export default function Raporlama({ istatistik }) {
 
         {/* Zaman Trendi */}
         {trendData.length > 0 && (
-          <ChartBox title="Zaman İçinde Geri Bildirim Trendi" isWide={true}>
+          <ChartBox title="Feedback Trend Over Time" isWide={true}>
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={trendData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                 <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 11 }} />
                 <YAxis tick={{ fill: '#6b7280' }} allowDecimals={false} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Line type="monotone" dataKey="adet" name="Geri Bildirim" stroke="#6366f1" strokeWidth={2.5}
+                <Line type="monotone" dataKey="adet" name="Feedback" stroke="#6366f1" strokeWidth={2.5}
                   dot={{ fill: '#6366f1', r: 4 }} activeDot={{ r: 6, fill: '#818cf8' }} />
               </LineChart>
             </ResponsiveContainer>
           </ChartBox>
         )}
       </div>
+      )}
     </section>
   );
 }

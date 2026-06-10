@@ -68,6 +68,7 @@ public class AnalizListener {
         AnalizSonucuEntity entity = new AnalizSonucuEntity();
         entity.setId(mesaj.id());
         entity.setMetin(mesaj.metin());
+        entity.setKaynak(mesaj.kaynak() != null && !mesaj.kaynak().isBlank() ? mesaj.kaynak() : "Web Form");
         entity.setNiyetler(cevap.niyetler() != null ? new ArrayList<>(cevap.niyetler()) : new ArrayList<>());
         entity.setOlusturmaZamani(LocalDateTime.now());
         

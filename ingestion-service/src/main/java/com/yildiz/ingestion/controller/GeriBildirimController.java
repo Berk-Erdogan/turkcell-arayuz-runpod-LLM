@@ -30,7 +30,7 @@ public class GeriBildirimController {
             @Valid @RequestBody GeriBildirimIstegi istek) {
 
         String id = UUID.randomUUID().toString();
-        AnalizMesaji mesaj = new AnalizMesaji(id, istek.metin());
+        AnalizMesaji mesaj = new AnalizMesaji(id, istek.metin(), istek.kaynak() != null ? istek.kaynak() : "Web Form");
 
         rabbitTemplate.convertAndSend(
                 RabbitMQConfig.EXCHANGE_NAME,
