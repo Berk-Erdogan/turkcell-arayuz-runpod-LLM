@@ -153,4 +153,51 @@ public class HariciVeriController {
 
         return ResponseEntity.ok(Map.of("mesaj", eklendi + " data fetched from X (Apify) and queued."));
     }
+
+    @PostMapping("/linkedin")
+    public ResponseEntity<Map<String, Object>> cekLinkedIn(@RequestParam(defaultValue = "10") int adet) {
+        if (apifyToken == null || apifyToken.isEmpty()) {
+            return ResponseEntity.internalServerError().body(Map.of("hata", "APIFY_TOKEN is not configured"));
+        }
+
+        int eklendi = 0;
+        
+        try {
+            String url = "https://api.apify.com/v2/acts/harvestapi~linkedin-post-search/run-sync-get-dataset-items?token=" + apifyToken;
+            
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("searchQueries", Arrays.asList("turkcell", "turkcell şikayet", "turkcell müşteri"));
+            payload.put("maxPosts", adet);
+            payload.put("sortBy", "date");
+            // Pick a random page (1-5) each time to avoid duplicate results on repeated calls
+            payload.put("startPage", new Random().nextInt(5) + 1);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+            
+            HttpEntity<Map<String, Object>> request = new HttpEntity<>(payload, headers);
+            
+            ResponseEntity<List> response = restTemplate.postForEntity(url, request, List.class);
+            
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                List<Map<String, Object>> posts = (List<Map<String, Object>>) response.getBody();
+                for (int i = 0; i < Math.min(adet, posts.size()); i++) {
+                    Map<String, Object> post = posts.get(i);
+                    String content = (String) post.get("content");
+                    if (content != null && !content.trim().isEmpty()) {
+                        String id = UUID.randomUUID().toString();
+                        AnalizMesaji mesaj = new AnalizMesaji(id, content, "LinkedIn (Apify)");
+                        rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, RabbitMQConfig.ROUTING_KEY, mesaj);
+                        eklendi++;
+                    }
+                }
+            } else {
+                return ResponseEntity.internalServerError().body(Map.of("hata", "Apify LinkedIn API failed with status " + response.getStatusCode()));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of("hata", "Apify LinkedIn Error: " + e.getMessage()));
+        }
+
+        return ResponseEntity.ok(Map.of("mesaj", eklendi + " data fetched from LinkedIn (Apify) and queued."));
+    }
 }

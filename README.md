@@ -30,7 +30,7 @@ Asenkron mesaj broker tabanlı mikroservis mimarisi ile Türkçe müşteri geri 
 
 | Servis | Port | Açıklama |
 |--------|------|----------|
-| **ingestion-service** | 8080 | REST ile geri bildirim alır, RabbitMQ'ya mesaj atar |
+| **ingestion-service** | 8080 | REST ile geri bildirim alır (Sikayetvar CSV, X/Twitter, LinkedIn), RabbitMQ'ya mesaj atar |
 | **analiz-worker-service** | 8081 | Kuyruktan mesaj tüketir, LLM'e sorar, PostgreSQL'e yazar |
 | **raporlama-arayuz** | 8082 | React dashboard — form, canlı tablo, grafikler |
 | **RabbitMQ** | 5672 / 15672 | Mesaj broker (management paneli dahil) |
@@ -114,6 +114,7 @@ curl http://localhost:8081/api/istatistik
 | `LLM_BASE_URL` | `http://host.docker.internal:8000` | RunPod LLM endpoint URL'i |
 | `LLM_API_KEY` | *(boş)* | RunPod API anahtarı (doluysa `x-api-key` header'ı eklenir) |
 | `LLM_MOCK` | `mock` | `mock` → sabit sonuç üretir; `default` → gerçek LLM'e gider |
+| `APIFY_TOKEN` | *(boş)* | X/Twitter ve LinkedIn'den otomatik veri çekmek için Apify API anahtarı |
 | `VITE_INGESTION_URL` | `http://localhost:8080` | Arayüzün ingestion API adresi |
 | `VITE_WORKER_URL` | `http://localhost:8081` | Arayüzün worker API adresi |
 
@@ -150,8 +151,8 @@ Header: x-api-key: {LLM_API_KEY} (opsiyonel)
 | Alan | Değerler |
 |------|---------|
 | Niyetler | `Sikayet_Sorun_Bildirimi`, `Churn_Sinyali`, `Hukuki_Surec_Tehdidi`, `Memnuniyet_ve_Tesekkur` |
-| Hedef | `Altyapi_ve_Sebeke`, `Dijital_Uygulamalar`, `Fatura_ve_Ucretlendirme`, `Hat`, `Internet_Sikayeti`, `Musteri_Hizmetleri`, `Dolandiricilik`, `Diger` |
-| Duygu | `Guclu_Negatif`, `Negatif`, `Notr`, `Pozitif` |
+| Hedef | `Altyapi_ve_Sebeke`, `Dijital_Uygulamalar`, `Fatura_ve_Ucretlendirme`, `Hat`, `Internet_Sikayeti`, `Musteri_Hizmetleri`, `Diger` |
+| Duygu | `Negatif`, `Notr`, `Pozitif` |
 
 ## 🛑 Hata Yönetimi
 
@@ -165,5 +166,6 @@ Header: x-api-key: {LLM_API_KEY} (opsiyonel)
 - **RabbitMQ** (asenkron mesajlaşma)
 - **PostgreSQL** (JPA/Hibernate ile)
 - **React 18** + **Vite** + **recharts**
+- **Apify API** (X/Twitter ve LinkedIn veri çekimi için)
 - **Docker** multi-stage builds + **Docker Compose**
 - Lombok kullanılmadı — saf Java record + entity

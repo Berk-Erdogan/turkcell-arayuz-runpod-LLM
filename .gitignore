@@ -1,4 +1,6 @@
 .env
 apify_result.json
+linkedin_result.json
+linkedin_result2.json
 scratch/
 __pycache__/
